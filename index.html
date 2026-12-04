@@ -201,6 +201,30 @@ form.yazili:not(.rec) #mik{display:none}
 @media (prefers-reduced-motion:reduce){.sheet,#kayit .nokta{animation:none}}
 .uyari{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 .oneriler button{border-radius:14px}
+
+/* ===== Kolay kullanım ===== */
+.kolay{--yz:1.35}
+.kolay .modbar,.kolay #ek,.kolay .seg{display:none!important}
+.kolay #in{font-size:1.25rem}
+.kolay .kutu{padding:8px}
+.kolay #mik,.kolay #send{width:64px;height:64px}
+.kolay #mik svg.i,.kolay #send svg.i,.kolay #kam svg.i{width:30px;height:30px}
+.kolay #kam{width:56px;height:56px}
+.kolay .oneriler{flex-direction:column;align-self:stretch;max-width:100%}
+.kolay .oneriler button{font-size:1.2rem;padding:18px 16px;text-align:left;border-radius:18px;border:2px solid var(--line)}
+.kolay .msg{font-size:1.3rem}
+.kolay #theme,.kolay #ayar-btn,.kolay #menu{width:48px;height:48px;font-size:1.4rem}
+.tanitim{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center}
+.tanitim .buyuk{font-size:4rem;line-height:1}
+.tanitim h2{margin:0;font-size:1.6rem}
+.tanitim p{margin:0;font-size:1.2rem;line-height:1.5;max-width:26ch;color:var(--muted)}
+.tanitim .noktalar{display:flex;gap:8px}
+.tanitim .noktalar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.tanitim .noktalar i.on{background:var(--thread)}
+.tanitim .dugmeler{display:flex;flex-direction:column;gap:10px;width:min(100%,320px)}
+.tanitim button{font:inherit;font-size:1.15rem;font-weight:700;padding:16px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tanitim button.ana{background:var(--thread);color:var(--thread-ink);border-color:var(--thread)}
+.tanitim .atla{border:0;background:none;font-size:.95rem;font-weight:400;color:var(--muted);text-decoration:underline}
 </style>
 </head>
 <body>
@@ -273,6 +297,7 @@ form.yazili:not(.rec) #mik{display:none}
       <p class="ayar-not" id="a-not"></p>
     </div>
     <h3>Görünüm</h3>
+    <label class="sat"><span>Kolay kullanım (büyük yazı, büyük düğmeler, sesli cevap)</span><input type="checkbox" id="a-kolay"></label>
     <label class="sat"><span>Siteyi açınca yeni sohbetle başla</span><input type="checkbox" id="a-yeni"></label>
     <label class="sat"><span>Sohbetlere akıllı başlık ver</span><input type="checkbox" id="a-baslik"></label>
     <p class="ayar-not">Açıkken her yeni sohbetin ilk cevabından sonra konuyu özetleyen kısa bir başlık üretilir (küçük bir ek istek kullanır).</p>
@@ -368,7 +393,7 @@ async function askAI(mesaj,resim,onParca,dosya){
       method:"POST",
       signal:ctrl.signal,
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({message:mesaj,history:gecmis,mode:aktifMod,image:resim?{mime:resim.mime,data:resim.data}:undefined,file:dosya?{mime:dosya.mime,data:dosya.data,name:dosya.ad}:undefined,profile:profilYap()||undefined})
+      body:JSON.stringify({message:mesaj,history:gecmis,mode:aktifMod,image:resim?{mime:resim.mime,data:resim.data}:undefined,file:dosya?{mime:dosya.mime,data:dosya.data,name:dosya.ad}:undefined,easy:kolayMi()||undefined,profile:profilYap()||undefined})
     });
   }catch(e){
     clearTimeout(zt);
@@ -483,6 +508,14 @@ function listeCiz(){
     satir.append(ad,sil); kutu.appendChild(satir);
   });
 }
+const KOLAY_ONERILER=[
+  ["🕌 Bugünün namaz vakitleri","namaz vakitleri"],
+  ["🍲 Bugün ne pişirsem?","Bugün akşama ne yapsam? Kolay bir tarif öner.","tarif"],
+  ["😄 Bana fıkra anlat","Bana bir fıkra anlat","fikra"],
+  ["✉️ Mesaj yazmama yardım et","Birine göndermek için mesaj yazmak istiyorum. Bana ne yazmak istediğimi soracak mısın?"],
+  ["📱 Telefonumda bir şey yapamıyorum","Telefonumda bir şeyi yapamıyorum. Bana adım adım yardım eder misin? Sorunumu anlatacağım."],
+  ["💬 Sadece sohbet edelim","Merhaba, biraz sohbet edelim mi?"]
+];
 const ONERILER=[
   ["😄 Fıkra anlat","Bana bir fıkra anlat","fikra"],
   ["📖 Masal / hikâye","","masal",true],
@@ -547,7 +580,7 @@ function sohbetAc(id){
     const kopya=kayitli.slice(); kayitli=[];
     kopya.forEach(x=>{ const d=yaz(x.t,x.k,x.l,false); if(x.k==="ai"&&x.g) eylemEkle(d,x.t,false,x.s,x.q,x.m); });
     kayitli=kopya;
-  } else { yaz(selam(),"ai",null,false); if(!bekleIsim) oneriCiz(ONERILER); }
+  } else { yaz(selam(),"ai",null,false); if(!bekleIsim) oneriCiz(kolayMi()?KOLAY_ONERILER:ONERILER); }
   listeKaydet(); listeCiz(); yanKapat();
 }
 function yeniSohbet(){
@@ -998,7 +1031,7 @@ async function dosyaIsle(f){
   const ad=(f.name||"").toLowerCase();
   if(f.type==="application/pdf"||ad.endsWith(".pdf")){
     try{
-      if(f.size>3*1024*1024) throw new Error("PDF çok büyük, en fazla 3 MB olabilir.");
+      if(f.size>10*1024*1024) throw new Error("PDF çok büyük, en fazla 10 MB olabilir.");
       const data=await dosyaOku(f,"pdf");
       aktifDosya={mime:"application/pdf",data,ad:f.name.slice(0,60)};
       document.getElementById("dosya-ad").textContent="📄 "+aktifDosya.ad;
@@ -1009,7 +1042,7 @@ async function dosyaIsle(f){
   }
   if(/\.(txt|md|csv)$/.test(ad)||f.type==="text/plain"){
     try{
-      if(f.size>300*1024) throw new Error("Metin dosyası çok büyük, en fazla 300 KB olabilir.");
+      if(f.size>1024*1024) throw new Error("Metin dosyası çok büyük, en fazla 1 MB olabilir.");
       const data=await dosyaOku(f,"txt");
       aktifDosya={mime:"text/plain",data,ad:f.name.slice(0,60)};
       document.getElementById("dosya-ad").textContent="📄 "+aktifDosya.ad;
@@ -1126,6 +1159,59 @@ try{ Object.assign(ayar,JSON.parse(localStorage.getItem("melcan_ayar")||"{}")); 
 function yaziUygula(){ document.documentElement.style.setProperty("--yz",String(ayar.yazi||1)); }
 yaziUygula();
 function ayarKaydet(){ try{ localStorage.setItem("melcan_ayar",JSON.stringify(ayar)); }catch(e){} }
+
+
+// ---- Kolay kullanım + ilk açılış tanıtımı ----
+function kolayMi(){ try{ return !!JSON.parse(localStorage.getItem("melcan_ayar")||"{}").kolay; }catch(e){ return false; } }
+document.documentElement.classList.toggle("kolay",kolayMi());
+function kolayAyarla(v){
+  ayar.kolay=!!v;
+  if(v){ ayar.yazi=Math.max(ayar.yazi||1,1.3); if(TTS){ sesliAcik=true; try{ localStorage.setItem("melcan_sesli","1"); }catch(e){} } }
+  else { ayar.yazi=1; }
+  ayarKaydet(); yaziUygula();
+  document.documentElement.classList.toggle("kolay",!!v);
+  const ay=document.getElementById("a-yazi"); if(ay) ay.value=ayar.yazi;
+  const ak=document.getElementById("a-kolay"); if(ak) ak.checked=!!v;
+}
+document.getElementById("a-kolay").onchange=e=>kolayAyarla(e.target.checked);
+function tanitimGoster(){
+  let goruldu=false; try{ goruldu=!!localStorage.getItem("melcan_tanitim"); }catch(e){}
+  if(goruldu) return;
+  const adimlar=[["👋","Hoş geldin!","MelCAN AI'ya yazarak ya da konuşarak her şeyi sorabilirsin."],["🎤","Konuşarak yaz","Mikrofon düğmesine basılı tut ve konuş. Parmağını sola kaydırırsan siler."],["📷","Fotoğraf çek","Bir şeyin fotoğrafını çek, ne olduğunu anlatayım. Cevapları dinlemek de mümkün."]];
+  const kap=document.createElement("div"); kap.className="tanitim"; kap.setAttribute("role","dialog"); kap.setAttribute("aria-modal","true");
+  let i=0;
+  function bitir(kolay){ try{ localStorage.setItem("melcan_tanitim","1"); }catch(e){} if(kolay) kolayAyarla(true); kap.remove(); }
+  function ciz(){
+    kap.textContent="";
+    if(i<adimlar.length){
+      const [ik,bas,met]=adimlar[i];
+      const a=document.createElement("div"); a.className="buyuk"; a.textContent=ik;
+      const h=document.createElement("h2"); h.textContent=bas;
+      const p=document.createElement("p"); p.textContent=met;
+      const n=document.createElement("div"); n.className="noktalar";
+      for(let k=0;k<=adimlar.length;k++){ const d=document.createElement("i"); if(k===i) d.className="on"; n.appendChild(d); }
+      const dg=document.createElement("div"); dg.className="dugmeler";
+      const ileri=document.createElement("button"); ileri.type="button"; ileri.className="ana"; ileri.textContent="Devam"; ileri.onclick=()=>{ i++; ciz(); };
+      const atla=document.createElement("button"); atla.type="button"; atla.className="atla"; atla.textContent="Atla"; atla.onclick=()=>bitir(false);
+      dg.appendChild(ileri); dg.appendChild(atla);
+      [a,h,p,n,dg].forEach(x=>kap.appendChild(x));
+      ileri.focus();
+    } else {
+      const a=document.createElement("div"); a.className="buyuk"; a.textContent="🔠";
+      const h=document.createElement("h2"); h.textContent="Nasıl kullanmak istersin?";
+      const p=document.createElement("p"); p.textContent="Kolay kullanımda yazılar ve düğmeler büyür, cevaplar sesli okunur. Ayarlardan istediğin zaman değiştirebilirsin.";
+      const n=document.createElement("div"); n.className="noktalar";
+      for(let k=0;k<=adimlar.length;k++){ const d=document.createElement("i"); if(k===i) d.className="on"; n.appendChild(d); }
+      const dg=document.createElement("div"); dg.className="dugmeler";
+      const k1=document.createElement("button"); k1.type="button"; k1.className="ana"; k1.textContent="Kolay kullanım"; k1.onclick=()=>bitir(true);
+      const k2=document.createElement("button"); k2.type="button"; k2.textContent="Normal kullan"; k2.onclick=()=>bitir(false);
+      dg.appendChild(k1); dg.appendChild(k2);
+      [a,h,p,n,dg].forEach(x=>kap.appendChild(x));
+      k1.focus();
+    }
+  }
+  ciz(); document.body.appendChild(kap);
+}
 
 // ---- Bildirim sesleri (ses dosyası yok, tarayıcı üretir) ----
 let sesBaglam=null;
@@ -1358,6 +1444,7 @@ window.addEventListener("beforeinstallprompt",e=>{
   b.onclick=async()=>{ yukleOlayi.prompt(); try{ await yukleOlayi.userChoice; }catch(_){} yukleOlayi=null; b.remove(); };
   document.getElementById("ek-araclar").appendChild(b);
 });
+tanitimGoster();
 </script>
 </body>
 </html>
