@@ -72,6 +72,8 @@ th{color:var(--muted);font-weight:700;font-size:.75rem}
     <div class="kutu" id="modlar"></div>
   </div>
 
+  <h2>Görüşler (kullanıcıların kendi yazdıkları)</h2>
+  <div id="gorusler">Henüz görüş yok.</div>
   <p class="not">Not: "Kişi", cihaz/ağ başına sayılan tahmini sayıdır (aynı Wi-Fi'daki kişiler tek sayılabilir, mobil veride bir kişi iki kez sayılabilir). Gün sınırı Türkiye saatine göredir.</p>
 </main>
 <script>
@@ -132,6 +134,10 @@ function ciz(v){
     const s=document.createElement("span"); s.className="n"; s.textContent=sayi(n);
     r.append(a,c,s); m.appendChild(r);
   });
+  const gv=$("gorusler"); gv.textContent="";
+  const gl=v.gorusler||[];
+  if(!gl.length) gv.textContent="Henüz görüş yok.";
+  gl.forEach(x=>{ const p=document.createElement("p"); p.textContent=new Date(x.t).toLocaleString("tr-TR")+" — "+x.metin; gv.appendChild(p); });
   $("sonuc").hidden=false;
 }
 $("form").addEventListener("submit",async e=>{
