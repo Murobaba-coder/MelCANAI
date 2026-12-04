@@ -240,6 +240,11 @@ form.yazili:not(.rec) #mik{display:none}
       <button id="send" type="submit" aria-label="Gönder"><svg class="i" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </div>
   </form>
+  <div id="kam-panel" class="sheet-perde" hidden style="align-items:center"><div class="sheet" style="border-radius:20px;width:min(94%,520px);text-align:center" role="dialog" aria-modal="true" aria-label="Kamera">
+    <video id="kam-video" autoplay playsinline muted style="width:100%;border-radius:14px;background:#000;transform:scaleX(-1)"></video>
+    <p class="ayar-not" id="kam-not"></p>
+    <div class="sgrid"><button type="button" id="kam-iptal">Vazgeç</button><button type="button" id="kam-cek" class="acik">📷 Fotoğraf çek</button></div>
+  </div></div>
   <div id="ek-sheet" class="sheet-perde" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ek-baslik">
     <div class="tut"></div><h2 id="ek-baslik">Ek özellikler</h2>
     <h3>Modlar</h3><div class="sgrid" id="ek-modlar"></div>
@@ -913,7 +918,7 @@ document.getElementById("menu").onclick=yanAc;
 document.getElementById("yan-kapat").onclick=yanKapat;
 perdeEl.onclick=yanKapat;
 document.getElementById("yeni").onclick=yeniSohbet;
-document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ sheetKapat(); yanKapat(); ayarKapat(); hakKapat(); } });
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ kamKapat(); sheetKapat(); yanKapat(); ayarKapat(); hakKapat(); } });
 
 (function(){
   try{
@@ -1022,7 +1027,30 @@ async function dosyaIsle(f){
 }
 dosyaEl.addEventListener("change",()=>dosyaIsle(dosyaEl.files&&dosyaEl.files[0]));
 document.getElementById("kamera").addEventListener("change",e=>{ const f=e.target.files&&e.target.files[0]; e.target.value=""; dosyaIsle(f); });
-document.getElementById("kam").onclick=()=>{ if(!WORKER_URL) return; document.getElementById("kamera").click(); };
+function bilgisayarMi(){ return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)&&matchMedia("(pointer:fine)").matches&&!matchMedia("(pointer:coarse)").matches; }
+let kamAkim=null;
+function kamKapat(){
+  if(kamAkim){ kamAkim.getTracks().forEach(t=>t.stop()); kamAkim=null; }
+  const p=document.getElementById("kam-panel"); if(p) p.hidden=true;
+}
+async function kamAc(){
+  const p=document.getElementById("kam-panel"), v=document.getElementById("kam-video"), n=document.getElementById("kam-not");
+  p.hidden=false; n.textContent="Kamera açılıyor...";
+  try{
+    kamAkim=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+    v.srcObject=kamAkim; n.textContent="";
+  }catch(e){
+    kamKapat(); document.getElementById("kamera").click();   // izin yoksa dosya seçtir
+  }
+}
+document.getElementById("kam-iptal").onclick=kamKapat;
+document.getElementById("kam-cek").onclick=()=>{
+  const v=document.getElementById("kam-video"); if(!v.videoWidth) return;
+  const c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  c.toBlob(b=>{ kamKapat(); if(b) dosyaIsle(new File([b],"foto.jpg",{type:"image/jpeg"})); },"image/jpeg",.9);
+};
+document.getElementById("kam").onclick=()=>{ if(!WORKER_URL) return; if(bilgisayarMi()) kamAc(); else document.getElementById("kamera").click(); };
 document.getElementById("onizle-sil").onclick=resimKaldir;
 
 // ---- Sesle yazma: basılı tut, sola kaydır = sil, yukarı kaydır = kilitle ----
