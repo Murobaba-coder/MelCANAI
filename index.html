@@ -1,4 +1,4 @@
-v<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -304,6 +304,7 @@ form.yazili:not(.rec) #mik{display:none}
     <label class="sat"><span>Siteyi açınca yeni sohbetle başla</span><input type="checkbox" id="a-yeni"></label>
     <label class="sat"><span>Sohbetlere akıllı başlık ver</span><input type="checkbox" id="a-baslik"></label>
     <p class="ayar-not">Açıkken her yeni sohbetin ilk cevabından sonra konuyu özetleyen kısa bir başlık üretilir (küçük bir ek istek kullanır).</p>
+    <label>Sesle yazma dili<select id="a-mikdil"><option value="tr-TR">Türkçe</option><option value="en-US">English (İngilizce)</option><option value="ar-SA">العربية (Arapça)</option><option value="de-DE">Deutsch (Almanca)</option><option value="fr-FR">Français (Fransızca)</option><option value="ru-RU">Русский (Rusça)</option><option value="es-ES">Español (İspanyolca)</option><option value="it-IT">Italiano (İtalyanca)</option><option value="az-AZ">Azərbaycanca (Azerice)</option><option value="fa-IR">فارسی (Farsça)</option><option value="ku-TR">Kurdî (Kürtçe)</option><option value="ja-JP">日本語 (Japonca)</option><option value="zh-CN">中文 (Çince)</option></select></label>
     <label>Yazı boyutu<input type="range" id="a-yazi" min="0.9" max="1.6" step="0.1"></label>
     <h3>Namaz vakitleri</h3>
     <label>Şehrim<input type="text" id="a-sehir" maxlength="30" placeholder="Örn: Ankara" autocomplete="off"></label>
@@ -1152,7 +1153,7 @@ const mikEl=document.getElementById("mik");
   function sure(){ const sn=Math.floor((Date.now()-t0)/1000); sureEl.textContent=Math.floor(sn/60)+":"+String(sn%60).padStart(2,"0"); }
   function baslat(){
     if(aktif) return;
-    rec=new SR(); rec.lang="tr-TR"; rec.interimResults=true; rec.continuous=true;
+    rec=new SR(); rec.lang=ayar.mikDil||"tr-TR"; rec.interimResults=true; rec.continuous=true;
     onceki=giris.value; iptal=false; kilit=false;
     rec.onresult=e=>{ let m=""; for(let i=0;i<e.results.length;i++) m+=e.results[i][0].transcript; if(!iptal) giris.value=(onceki?onceki+" ":"")+m; gonderGuncelle(); };
     rec.onend=()=>{ bitir(false); };
@@ -1198,7 +1199,7 @@ const mikEl=document.getElementById("mik");
 })();
 
 // ---- Ayarlar (kayıtlı) ----
-let ayar={efekt:true,efektSes:0.6,ses:"",hiz:1,perde:1,karakter:"",paket:"klasik",profil:"",yazi:1,sehir:"",akilliBaslik:true,acilistaYeni:true};
+let ayar={efekt:true,efektSes:0.6,ses:"",hiz:1,perde:1,karakter:"",paket:"klasik",profil:"",yazi:1,sehir:"",akilliBaslik:true,acilistaYeni:true,mikDil:"tr-TR"};
 try{ Object.assign(ayar,JSON.parse(localStorage.getItem("melcan_ayar")||"{}")); }catch(e){}
 function yaziUygula(){ document.documentElement.style.setProperty("--yz",String(ayar.yazi||1)); }
 yaziUygula();
@@ -1312,9 +1313,20 @@ function fx(ad){
 
 // ---- Botun sesi (sesli okuma) ----
 const TTS="speechSynthesis" in window;
-function sesSec(){
+function okuDili(metin){
+  if(/[\u0600-\u06FF]/.test(metin)) return /[\u067E\u0686\u0698\u06AF]/.test(metin)?"fa":"ar";
+  if(/[\u0400-\u04FF]/.test(metin)) return "ru";
+  if(/[\u3040-\u30FF]/.test(metin)) return "ja";
+  if(/[\u4E00-\u9FFF]/.test(metin)) return "zh";
+  if(/[ığşöçüİĞŞÖÇÜ]/.test(metin)) return "tr";
+  const md=(ayar.mikDil||"tr-TR").slice(0,2);
+  if(md!=="tr"&&/[a-zA-Z]/.test(metin)) return md;      // Türkçe harf yok: seçili yabancı dil
+  return "tr";
+}
+function sesSec(dil){
   if(!TTS) return null;
   const l=speechSynthesis.getVoices();
+  if(dil&&dil!=="tr") return l.find(v=>v.lang&&v.lang.toLowerCase().startsWith(dil))||null;
   return l.find(v=>v.voiceURI===ayar.ses)||l.find(v=>/^tr/i.test(v.lang))||null;
 }
 function konus(metin){
@@ -1322,7 +1334,7 @@ function konus(metin){
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(metin);
-    const v=sesSec(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang="tr-TR";
+    const dil=okuDili(metin); const v=sesSec(dil); if(v){ u.voice=v; u.lang=v.lang; } else u.lang=dil==="tr"?"tr-TR":dil;
     u.rate=ayar.hiz; u.pitch=ayar.perde||1; speechSynthesis.speak(u);
   }catch(e){}
 }
@@ -1359,7 +1371,7 @@ function sesListesiDoldur(){
     :"Bu cihazda Türkçe ses bulunamadı, tüm sesler gösteriliyor. Türkçe okumayabilir.";
 }
 function ayarAc(){
-  aYeni.checked=ayar.acilistaYeni!==false; aBaslik.checked=ayar.akilliBaslik!==false; aYazi.value=ayar.yazi||1; aSehir.value=ayar.sehir||""; aKarakter.value=ayar.karakter||""; aPerde.value=ayar.perde||1; aEfekt.checked=ayar.efekt; aEfektSes.value=ayar.efektSes; aPaket.value=ayar.paket||"klasik"; aProfil.value=ayar.profil||""; aHiz.value=ayar.hiz;
+  document.getElementById("a-mikdil").value=ayar.mikDil||"tr-TR"; aYeni.checked=ayar.acilistaYeni!==false; aBaslik.checked=ayar.akilliBaslik!==false; aYazi.value=ayar.yazi||1; aSehir.value=ayar.sehir||""; aKarakter.value=ayar.karakter||""; aPerde.value=ayar.perde||1; aEfekt.checked=ayar.efekt; aEfektSes.value=ayar.efektSes; aPaket.value=ayar.paket||"klasik"; aProfil.value=ayar.profil||""; aHiz.value=ayar.hiz;
   sesListesiDoldur(); panelEl.hidden=false; document.getElementById("a-kapat").focus();
 }
 function ayarKapat(){ if(!panelEl.hidden){ panelEl.hidden=true; try{speechSynthesis.cancel();}catch(e){} document.getElementById("ayar-btn").focus(); } }
@@ -1373,6 +1385,7 @@ aPaket.onchange=()=>{ ayar.paket=aPaket.value; ayarKaydet(); fx("kazan"); };
 aProfil.oninput=()=>{ ayar.profil=aProfil.value.slice(0,600); ayarKaydet(); };
 aSes.onchange=()=>{ ayar.ses=aSes.value; ayarKaydet(); };
 aHiz.oninput=()=>{ ayar.hiz=parseFloat(aHiz.value); ayarKaydet(); };
+document.getElementById("a-mikdil").onchange=e=>{ ayar.mikDil=e.target.value; ayarKaydet(); };
 aYeni.onchange=()=>{ ayar.acilistaYeni=aYeni.checked; ayarKaydet(); };
 aBaslik.onchange=()=>{ ayar.akilliBaslik=aBaslik.checked; ayarKaydet(); };
 let silHazir=null;
