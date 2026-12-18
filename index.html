@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+v<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -427,6 +427,7 @@ async function askAI(mesaj,resim,onParca,dosya){
     throw new Error(d.error||"Sunucu hatası ("+res.status+")");
   }
   try{ const kl=res.headers&&res.headers.get?res.headers.get("X-Kalan"):null; if(kl!==null&&kl!=="") kalanYaz(kl); }catch(e){}
+  try{ if(res.headers&&res.headers.get&&res.headers.get("X-Arama")==="1") onParca("🔎 İnternette arıyorum…"); }catch(e){}
   const rd=res.body.getReader(), dec=new TextDecoder();
   let tam="";
   try{
@@ -868,11 +869,25 @@ function yenidenUret(){
   cevapUret(sonSoru.metin,sonSoru.resim,sonSoru.dosya);
 }
 
+const ARAMA_KW=["bugun","su an","simdi","guncel","son dakika","haber","hava durumu","hava nasil","derece","yagmur yagacak mi",
+  "skor","mac sonucu","maci kim","kim kazandi","puan durumu","fikstur","dolar","euro","altin","borsa","bitcoin","kur ",
+  "fiyati","fiyat ","ne kadar","kac tl","bu hafta","bu ay","bu yil","dun ","yarin","2026","2027","yeni cikan","son cikan",
+  "deprem","secim","internetten ara","internette ara","arastir","google'da ara","web'de ara"];
+const SORU_KW=["kim","kimdir","kimin","nedir","neresi","nerede","ne zaman","kac","hangi","ne kadar","nufus","kac yil","var mi"];
+function aramaOlasi(metin,mod){
+  const n=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
+  const m=" "+n(metin)+" ";
+  if(ARAMA_KW.some(k=>m.includes(k))) return true;
+  if(["masal","ceviri","kodlayici","fikra","yazar","ingilizce","dini","odev"].includes(mod)) return false;
+  const o=metin.trim(); if(o.length<22||o.length>400||!o.endsWith("?")) return false;
+  const q=" "+n(o).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ")+" ";
+  return SORU_KW.some(k=>q.includes(" "+k+" "));
+}
 async function cevapUret(metin,resim,dosya){
   sonSoru={metin,resim,dosya};
   log.querySelectorAll(".regen").forEach(b=>b.remove());
   bekliyor=true; sendBtn.disabled=true;
-  const t=document.createElement("div"); t.className="msg ai"; t.textContent="…";
+  const t=document.createElement("div"); t.className="msg ai"; t.textContent=(!resim&&!dosya&&aramaOlasi(metin,aktifMod))?"🔎 İnternette arıyorum…":"…";
   log.appendChild(t); log.scrollTop=log.scrollHeight;
   let bekle=false, sonParca="", bitti=false;
   const parca=tam=>{
