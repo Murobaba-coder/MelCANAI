@@ -191,7 +191,10 @@ form.yazili:not(.rec) #mik{display:none}
 .sheet-perde{position:fixed;inset:0;z-index:60;background:rgba(10,6,25,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--panel);color:var(--ink);width:min(100%,640px);max-height:82vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:yuk .22s ease-out}
 .sheet .tut{width:44px;height:4px;border-radius:2px;background:var(--line);margin:6px auto 12px}
-.sheet h2{margin:0 0 4px;font-size:1.05rem}
+.sheet h2{margin:0;font-size:1.05rem}
+.sbas{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--panel);padding:4px 0}
+#ek-kapat{width:40px;height:40px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:1.1rem;cursor:pointer}
+.sheet .tut{height:6px;width:56px;touch-action:none;cursor:grab}
 .sheet h3{margin:14px 0 8px;font-size:.88rem;font-weight:700;color:var(--muted)}
 .sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .sgrid button{font:inherit;font-size:.9rem;text-align:left;padding:12px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -270,7 +273,7 @@ form.yazili:not(.rec) #mik{display:none}
     <div class="sgrid"><button type="button" id="kam-iptal">Vazgeç</button><button type="button" id="kam-cek" class="acik">📷 Fotoğraf çek</button></div>
   </div></div>
   <div id="ek-sheet" class="sheet-perde" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ek-baslik">
-    <div class="tut"></div><h2 id="ek-baslik">Ek özellikler</h2>
+    <div class="tut" id="ek-tut"></div><div class="sbas"><h2 id="ek-baslik">Ek özellikler</h2><button type="button" id="ek-kapat" aria-label="Kapat">✕</button></div>
     <h3>Modlar</h3><div class="sgrid" id="ek-modlar"></div>
     <h3>Oyunlar ve araçlar</h3><div class="sgrid" id="ek-araclar"></div>
   </div></div>
@@ -320,12 +323,24 @@ form.yazili:not(.rec) #mik{display:none}
 <div id="hak-panel" hidden role="dialog" aria-modal="true" aria-labelledby="hak-baslik">
   <div class="ayar-kutu">
     <h2 id="hak-baslik">MelCAN AI hakkında</h2>
-    <p class="hak-metin">MelCAN AI, <strong>Muro Baba</strong> tarafından geliştirilen Türkçe bir yapay zekâ sohbet asistanıdır.</p>
-    <p class="hak-metin">Cevaplar <strong>Google Gemini</strong> yapay zekâ modeliyle üretilir; MelCAN AI kendi eğittiğimiz bir model değildir. Üzerine kendi arayüzümüzü, modlarımızı ve oyunlarımızı ekledik.</p>
-    <p class="hak-metin">Yanılabilir. Dini, sağlık, hukuk ve önemli konularda mutlaka bir uzmana ya da Diyanet'e danış.</p>
-    <p class="hak-metin"><strong>Verilerin nereye gider?</strong> Yazdığın mesaj (ve eklediğin resim/dosya) önce MelCAN AI'nın sunucusuna (Cloudflare), oradan cevap üretmek için Google Gemini'ye gönderilir. Sohbet geçmişin yalnızca senin cihazında saklanır; sunucumuzda mesaj içeriği tutulmaz, sadece kaç mesaj geldiği gibi sayılar tutulur.</p>
-    <p class="hak-metin">Google'ın ücretsiz API koşullarına göre gönderilen içerik Google tarafından ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler okuyabilir. Bu yüzden şifre, TC kimlik no, adres, sağlık gibi kişisel ve gizli bilgileri yazma. Çocuklar bir yetişkinle birlikte kullansın.</p>
-    <div class="alt"><button type="button" id="hak-kapat" class="birincil">Tamam</button></div>
+    <p class="hak-metin">MelCAN AI, <strong>Muro Baba</strong> tarafından geliştirilen Türkçe bir yapay zekâ sohbet asistanıdır. Henüz yeni bir projedir, hatalar olabilir.</p>
+    <h3>Nasıl çalışır?</h3>
+    <p class="hak-metin">Cevaplar <strong>Google Gemini</strong> yapay zekâ modeliyle üretilir. MelCAN AI kendi eğittiğimiz bir model değildir; Gemini'nin üzerine kendi arayüzümüzü, modlarımızı, oyunlarımızı ve dini bilgi notlarımızı ekledik.</p>
+    <h3>Yanılabilir</h3>
+    <p class="hak-metin">Yapay zekâ yanlış ya da eksik bilgi verebilir. Dini bilgi modunda cevapları Diyanet İşleri Başkanlığı ve TDV İslâm Ansiklopedisi kaynaklarına göre hazırladığımız notlarla desteklesek de hata olabilir. Dini, sağlık, hukuk ve para konularında mutlaka Diyanet'e (Alo Fetva 190), doktora ya da ilgili uzmana danış.</p>
+    <h3>Mesajların nereye gider?</h3>
+    <p class="hak-metin">Yazdığın mesaj, geçmiş sohbetin ve eklediğin resim ya da dosya önce MelCAN AI'nın sunucusuna (Cloudflare), oradan cevap üretmek için Google Gemini'ye gönderilir. Güncel bilgi gerekirse Gemini internette arama da yapabilir. "Akıllı başlık" açıksa sohbetin ilk sorusu ve cevabı başlık üretmek için aynı şekilde gönderilir.</p>
+    <p class="hak-metin">Namaz vakitleri için sadece yazdığın şehir adı, vakit servisi Aladhan'a gönderilir.</p>
+    <p class="hak-metin">Google'ın ücretsiz API koşullarına göre gönderilen içerik Google tarafından ürünlerini geliştirmek için kullanılabilir ve insan inceleyiciler okuyabilir. Bu yüzden şifre, TC kimlik no, adres, banka ve sağlık gibi gizli bilgileri yazma.</p>
+    <h3>Bizde ne saklanır?</h3>
+    <p class="hak-metin"><strong>Mesajlarını okuyamayız ve saklamayız.</strong> Sohbet geçmişin, ayarların ve "Benim hakkımda" notların sadece senin cihazında durur. Ayarlardan hepsini silebilirsin.</p>
+    <p class="hak-metin">Sunucuda sadece sayılar tutulur: günlük mesaj sayısı, hangi modun kullanıldığı, hata ve limit sayısı. Kaç kişinin kullandığını tahmin etmek ve limitleri uygulamak için internet adresin (IP) anlık olarak kullanılır; istatistikte ise geri döndürülemeyen kısa bir kod olarak tutulur ve yaklaşık 35 gün sonra silinir.</p>
+    <p class="hak-metin">Aşağıdan kendin yazıp gönderdiğin görüş ise bize ulaşır ve saklanır. Görüşe kişisel bilgi yazma.</p>
+    <h3>Başka bilmen gerekenler</h3>
+    <p class="hak-metin">MelCAN AI fotoğraftan yüz tanımaz. Çocuklar bir yetişkinle birlikte kullansın. Günlük mesaj hakkı ve dakikalık sınır vardır; herkese adil olsun diye konmuştur.</p>
+    <label>Görüş bildir<textarea id="gorus-metin" rows="3" maxlength="500" placeholder="Neyi beğendin, neyi beğenmedin, ne eklenmeli?"></textarea></label>
+    <p class="ayar-not" id="gorus-not">Kişisel bilgi (şifre, telefon, adres) yazma.</p>
+    <div class="alt"><button type="button" id="gorus-gonder">Görüşü gönder</button><button type="button" id="hak-kapat" class="birincil">Tamam</button></div>
   </div>
 </div>
 <script>
@@ -382,7 +397,14 @@ function kalanYaz(n){
 }
 function profilYap(){
   let p=""; if(isim) p="Kullanıcının adı: "+isim+". ";
-  p+=(ayar.profil||"").trim(); return p.trim();
+  p+=(ayar.profil||"").trim();
+  // Diğer sohbetlerden kısa özet: başlık + ilk soru (sadece bu cihazdaki kayıtlardan)
+  try{
+    const dig=sohbetler.filter(x=>x.id!==aktifId&&Array.isArray(x.gecmis)&&x.gecmis.length).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,6);
+    const par=dig.map(x=>{ const q=x.gecmis.find(h=>h.role==="user"); const qs=q?String(q.text).replace(/\s+/g," ").slice(0,90):""; return (x.baslik&&x.baslik!=="Yeni sohbet"?x.baslik:"")+(qs?" (ilk soru: "+qs+")":""); }).filter(Boolean);
+    if(par.length) p+=" Kullanıcının önceki sohbetlerinden kısa notlar (gerekirse hatırla, gerekmiyorsa söz etme): "+par.join("; ")+".";
+  }catch(e){}
+  return p.trim();
 }
 async function askAI(mesaj,resim,onParca,dosya){
   const ctrl=new AbortController();
@@ -945,6 +967,13 @@ function sheetKapat(){ document.getElementById("ek-sheet").hidden=true; }
   });
   const sp=document.getElementById("ek-sheet");
   sp.addEventListener("click",e=>{ if(e.target===sp) sheetKapat(); });
+  document.getElementById("ek-kapat").onclick=sheetKapat;
+  // tutamacı aşağı sürükleyince kapanır
+  const tut=document.getElementById("ek-tut"), kutu=sp.querySelector(".sheet"); let y0=null;
+  tut.addEventListener("pointerdown",e=>{ y0=e.clientY; try{ tut.setPointerCapture(e.pointerId); }catch(_){} });
+  tut.addEventListener("pointermove",e=>{ if(y0===null) return; kutu.style.transform="translateY("+Math.max(0,e.clientY-y0)+"px)"; });
+  const bit=e=>{ if(y0===null) return; const d=e.clientY-y0; y0=null; kutu.style.transform=""; if(d>60||d===0) sheetKapat(); };
+  tut.addEventListener("pointerup",bit); tut.addEventListener("pointercancel",()=>{ y0=null; kutu.style.transform=""; });
   modCiz();
 })();
 document.getElementById("menu").onclick=yanAc;
@@ -1426,6 +1455,18 @@ function hakAc(){ hakEl.hidden=false; document.getElementById("hak-kapat").focus
 function hakKapat(){ if(!hakEl.hidden){ hakEl.hidden=true; document.getElementById("hak-ac").focus(); } }
 document.getElementById("hak-ac").onclick=hakAc;
 document.getElementById("hak-kapat").onclick=hakKapat;
+document.getElementById("gorus-gonder").onclick=async()=>{
+  const ta=document.getElementById("gorus-metin"), nt=document.getElementById("gorus-not"), b=document.getElementById("gorus-gonder");
+  const t=ta.value.trim(); if(t.length<3){ nt.textContent="Lütfen birkaç kelime yaz."; return; }
+  b.disabled=true; nt.textContent="Gönderiliyor...";
+  try{
+    const r=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({feedback:true,text:t})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(j.error||"Gönderilemedi.");
+    ta.value=""; nt.textContent="Teşekkürler, görüşün bize ulaştı! 🙏";
+  }catch(e){ nt.textContent=e.message==="Failed to fetch"?"Sunucuya ulaşılamadı.":e.message; }
+  finally{ b.disabled=false; }
+};
 hakEl.addEventListener("click",e=>{ if(e.target===hakEl) hakKapat(); });
 
 // ---- Uygulama (PWA) ----
