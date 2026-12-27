@@ -505,6 +505,25 @@ let kayitli=[], sohbetler=[], aktifId="";
 const yanEl=document.getElementById("yan"), perdeEl=document.getElementById("perde");
 function yanAc(){ yanEl.classList.add("acik"); perdeEl.classList.add("acik"); }
 function yanKapat(){ yanEl.classList.remove("acik"); perdeEl.classList.remove("acik"); }
+// Yana kaydırma: sağa çek = geçmiş açılır, açıkken sola çek = kapanır
+(function(){
+  let sx=0,sy=0,st=0,izin=false;
+  document.addEventListener("touchstart",e=>{
+    if(e.touches.length!==1){ izin=false; return; }
+    const t=e.touches[0]; sx=t.clientX; sy=t.clientY; st=Date.now();
+    const hedef=e.target&&e.target.closest?e.target:null;
+    const kaydirilabilir=hedef&&hedef.closest("pre,.kodkutu,textarea,input,select,#mik,.sheet,.tanitim,#kam-panel");
+    izin=!kaydirilabilir;
+  },{passive:true});
+  document.addEventListener("touchend",e=>{
+    if(!izin||!e.changedTouches.length) return; izin=false;
+    const t=e.changedTouches[0], dx=t.clientX-sx, dy=t.clientY-sy;
+    if(Date.now()-st>700||Math.abs(dy)>50||Math.abs(dx)<80||Math.abs(dx)<Math.abs(dy)*2) return;
+    const acik=yanEl.classList.contains("acik");
+    if(dx>0&&!acik) yanAc();
+    else if(dx<0&&acik) yanKapat();
+  },{passive:true});
+})();
 function yeniId(){ return "s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function aktifSohbet(){ return sohbetler.find(x=>x.id===aktifId); }
 function listeKaydet(){
@@ -728,7 +747,7 @@ function cevap(raw){
 
   mod="ogret"; bekleyenSoru=m;
   return {t:"Bunu bilmiyorum. Cevabı sen öğretir misin? Yazdığın cevabı hatırlarım. (Vazgeçmek için 'vazgeç' yaz)",
-    link:{text:"🔎 Google'da ara",url:"https://www.google.com/search?q="+encodeURIComponent(raw.trim())}};
+    link:{text:"🔎 Google'da ara",url:"https://www.google.com/search?q="+encodeURIComponent(konuTemizle(raw))}};
 }
 
 function yerelYaz(metin){
@@ -844,18 +863,26 @@ function eylemEkle(el,metin,yeniden,kaynaklar,soru,modAd){
   }
   if(soru){
     const G="https://www.google.com/search?q=", Y="https://www.youtube.com/results?search_query=", R="https://www.google.com/search?tbm=isch&q=";
+    const konu=konuTemizle(soru);
     const n=norm(soru)+" ";
     const dini=modAd==="dini"||DINI_ANAHTAR.some(w=>n.includes(w));
-    k.appendChild(linkDugme("🔎 Google'da ara",G+encodeURIComponent(soru)));
+    k.appendChild(linkDugme("🔎 Google'da ara",G+encodeURIComponent(konu)));
     if(modAd==="tarif"){
-      k.appendChild(linkDugme("🎥 Videosunu izle",Y+encodeURIComponent(soru+" tarifi")));
-      k.appendChild(linkDugme("🖼️ Resimler",R+encodeURIComponent(soru+" yemek")));
+      k.appendChild(linkDugme("🎥 Videosunu izle",Y+encodeURIComponent(konu+" tarifi")));
+      k.appendChild(linkDugme("🖼️ Resimler",R+encodeURIComponent(konu+" yemek")));
     } else if(dini){
-      k.appendChild(linkDugme("🎥 Videosunu izle",Y+encodeURIComponent(soru+" Diyanet")));
-      k.appendChild(linkDugme("🖼️ Resimler",R+encodeURIComponent(soru)));
+      k.appendChild(linkDugme("🎥 Videosunu izle",Y+encodeURIComponent(konu+" Diyanet")));
+      k.appendChild(linkDugme("🖼️ Resimler",R+encodeURIComponent(konu)));
     }
   }
   if(k.childNodes.length) el.appendChild(k);
+}
+const DOLGU=new Set(["aşko","aşkım","aşk","canım","abi","abim","abla","kardeşim","kardeş","hocam","dostum","reis","usta","maşallah","inşallah","biiznillah","bismillah","allah","lütfen","rica","ederim","ediyorum","bana","benim","için","söyler","söyle","misin","mısın","musun","müsün","anlatır","anlat","açıklar","açıkla","yazar","yaz","verir","ver","bakar","bak","bi","bir","bişey","birşey","şey","ya","yani","hani","ben","şimdi","hadi","hey","merhaba","selam","selamün","aleyküm","tamam","acaba","sence","ki","da","de","mi","mı","mu","mü","miyim","mıyım","bilir","biliyor","biliyormusun","sana","sorum","var","sorayım","soracam","soracağım","diyorum","diyom","diyorumki","diyomki","istiyorum","istiyom","öğrenmek","öğrenmeliyim","merak","ediyom","edeyim"]);
+function konuTemizle(m){
+  const kelimeler=String(m).replace(/[^\p{L}\p{N}\s'-]/gu," ").split(/\s+/).filter(Boolean);
+  const kalan=kelimeler.filter(k=>!DOLGU.has(k.toLocaleLowerCase("tr")));
+  const t=kalan.join(" ").trim();
+  return t.length>=3?t:String(m).trim();
 }
 function yenidenUret(){
   if(bekliyor||!sonSoru) return;
