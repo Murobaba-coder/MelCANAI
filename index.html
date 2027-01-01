@@ -306,12 +306,27 @@ mark{background:rgba(217,154,20,.35);color:inherit;border-radius:3px;padding:0 1
 @media (prefers-reduced-motion:reduce){.msg.ai.hos,.msg.ai.hos::before,.msg.ai.hos+.oneriler button{animation:none}}
 
 .acilis{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 45% at 50% 40%,rgba(217,154,20,.25),transparent 70%),var(--bg);color:var(--ink);animation:acilisGit .5s ease 1.3s forwards;pointer-events:none}
-.acilis img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
+.acilis img{width:120px;height:120px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
 .acilis b{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;animation:acilisLogo .9s .15s cubic-bezier(.2,.8,.2,1) both}
 .acilis i{display:block;width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--thread),transparent);animation:acilisLogo .9s .3s both}
 @keyframes acilisLogo{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
 @keyframes acilisGit{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.acilis,.acilis img,.acilis b,.acilis i{animation-duration:.01s}.acilis{animation-delay:.6s}}
+
+/* ===== Kaynak kutucukları ===== */
+.kaynaklar{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.kay-baslik{font-size:.74rem;font-weight:700;color:var(--muted);margin-bottom:8px}
+.kay-liste{display:flex;flex-wrap:wrap;gap:8px}
+.kay-kutu{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 10px 6px 6px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:.8rem;font-weight:600;transition:transform .15s,border-color .15s}
+.kay-kutu:hover,.kay-kutu:focus-visible{border-color:var(--thread);transform:translateY(-1px);outline:none}
+.kay-harf{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(135deg,#f0b93a,#d99a14);color:#1b1730;font-weight:800;font-size:.78rem}
+.kay-ad{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kay-ok{flex:none;color:var(--muted);font-size:.8rem}
+.msg .kaynaklar a.kay-kutu,.msg .kaynaklar a.kay-kutu:visited{display:inline-flex;color:var(--ink);text-decoration:none;overflow:visible;white-space:normal}
+.msg .kaynaklar a.kay-kutu span{text-decoration:none}
+.msg .kaynaklar a.kay-kutu .kay-ad{white-space:nowrap;overflow:hidden}
+.msg .kaynaklar a.kay-kutu .kay-harf{color:#1b1730}
+.msg .kaynaklar a.kay-kutu .kay-ok{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -410,6 +425,7 @@ mark{background:rgba(217,154,20,.35);color:inherit;border-radius:3px;padding:0 1
     <div class="alt"><button type="button" id="a-sil">🗑️ Bu cihazdaki tüm verilerimi sil</button></div>
     <p class="ayar-not" id="a-sil-not">Sohbetlerini, ayarlarını ve notlarını bu cihazdan siler. Sunucuda mesaj içeriği saklanmaz.</p>
     <h3>Benim hakkımda</h3>
+    <label>Adım<input type="text" id="a-isim" maxlength="30" placeholder="MelCAN AI sana bu adla seslensin" autocomplete="off"></label>
     <label>MelCAN AI'nın bilmesini istediklerin<textarea id="a-profil" rows="4" maxlength="600" placeholder="Örn: En sevdiğim kuzenim Ali. Annemin adı Ayşe. 6. sınıfa giden kız kardeşim var."></textarea></label>
     <p class="ayar-not">Bu notlar sadece bu cihazda saklanır ve her mesajla yapay zekaya gönderilir. Şifre, TC kimlik no gibi gizli bilgi yazma. Not: MelCAN AI fotoğraftan yüz tanımaz, kişileri bu notlardan tanır.</p>
     <div class="alt"><button type="button" id="a-dene">▶ Dene</button><button type="button" id="a-kapat" class="birincil">Tamam</button></div>
@@ -1071,13 +1087,25 @@ function panoyaKopyala(metin){
     ta.remove();
   });
 }
+function siteAdi(k){
+  let t=String(k.t||"").trim().replace(/^https?:\/\//,"").replace(/^www\./,"");
+  if(!t){ try{ t=new URL(k.u).hostname.replace(/^www\./,""); }catch(e){ t="Kaynak"; } }
+  return t.length>34?t.slice(0,33)+"…":t;
+}
 function kaynakEkle(el,kaynaklar){
   if(!kaynaklar||!kaynaklar.length) return;
   const d=document.createElement("div"); d.className="kaynaklar";
-  const b=document.createElement("b"); b.textContent="🌐 Kaynaklar"; d.appendChild(b);
+  const b=document.createElement("div"); b.className="kay-baslik"; b.textContent="İnternette baktığım siteler"; d.appendChild(b);
+  const sarma=document.createElement("div"); sarma.className="kay-liste"; d.appendChild(sarma);
+  const goruldu=new Set();
   kaynaklar.forEach(k=>{
     if(!/^https?:\/\//.test(k.u)) return;
-    const a=document.createElement("a"); a.href=k.u; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent=k.t||k.u; d.appendChild(a);
+    const ad=siteAdi(k); if(goruldu.has(ad)) return; goruldu.add(ad);
+    const a=document.createElement("a"); a.className="kay-kutu"; a.href=k.u; a.target="_blank"; a.rel="noopener noreferrer"; a.title=ad;
+    const h=document.createElement("span"); h.className="kay-harf"; h.textContent=(ad.charAt(0)||"?").toLocaleUpperCase("tr"); h.setAttribute("aria-hidden","true");
+    const t=document.createElement("span"); t.className="kay-ad"; t.textContent=ad;
+    const o=document.createElement("span"); o.className="kay-ok"; o.textContent="↗"; o.setAttribute("aria-hidden","true");
+    a.append(h,t,o); sarma.appendChild(a);
   });
   el.appendChild(d);
 }
@@ -1645,7 +1673,7 @@ function sesListesiDoldur(){
     :"Bu cihazda Türkçe ses bulunamadı, tüm sesler gösteriliyor. Türkçe okumayabilir.";
 }
 function ayarAc(){
-  document.getElementById("a-mikdil").value=ayar.mikDil||"tr-TR"; aYeni.checked=ayar.acilistaYeni!==false; aBaslik.checked=ayar.akilliBaslik!==false; aYazi.value=ayar.yazi||1; aSehir.value=ayar.sehir||""; aKarakter.value=ayar.karakter||""; aPerde.value=ayar.perde||1; aEfekt.checked=ayar.efekt; aEfektSes.value=ayar.efektSes; aPaket.value=ayar.paket||"klasik"; aProfil.value=ayar.profil||""; aHiz.value=ayar.hiz;
+  document.getElementById("a-mikdil").value=ayar.mikDil||"tr-TR"; aYeni.checked=ayar.acilistaYeni!==false; aBaslik.checked=ayar.akilliBaslik!==false; aYazi.value=ayar.yazi||1; aSehir.value=ayar.sehir||""; document.getElementById("a-isim").value=isim||""; aKarakter.value=ayar.karakter||""; aPerde.value=ayar.perde||1; aEfekt.checked=ayar.efekt; aEfektSes.value=ayar.efektSes; aPaket.value=ayar.paket||"klasik"; aProfil.value=ayar.profil||""; aHiz.value=ayar.hiz;
   sesListesiDoldur(); panelEl.hidden=false; document.getElementById("a-kapat").focus();
 }
 function ayarKapat(){ if(!panelEl.hidden){ panelEl.hidden=true; try{speechSynthesis.cancel();}catch(e){} document.getElementById("ayar-btn").focus(); } }
@@ -1656,6 +1684,7 @@ aEfekt.onchange=()=>{ ayar.efekt=aEfekt.checked; ayarKaydet(); fx("cevap"); };
 aEfektSes.oninput=()=>{ ayar.efektSes=parseFloat(aEfektSes.value); ayarKaydet(); };
 aEfektSes.onchange=()=>fx("cevap");
 aPaket.onchange=()=>{ ayar.paket=aPaket.value; ayarKaydet(); fx("kazan"); };
+document.getElementById("a-isim").oninput=e=>{ const v=e.target.value.trim().slice(0,30); if(!v) return; isim=v; try{ localStorage.setItem("melcan_isim",isim); }catch(_){} };
 aProfil.oninput=()=>{ ayar.profil=aProfil.value.slice(0,600); ayarKaydet(); };
 aSes.onchange=()=>{ ayar.ses=aSes.value; ayarKaydet(); };
 aHiz.oninput=()=>{ ayar.hiz=parseFloat(aHiz.value); ayarKaydet(); };
