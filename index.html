@@ -306,7 +306,7 @@ mark{background:rgba(217,154,20,.35);color:inherit;border-radius:3px;padding:0 1
 @media (prefers-reduced-motion:reduce){.msg.ai.hos,.msg.ai.hos::before,.msg.ai.hos+.oneriler button{animation:none}}
 
 .acilis{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 45% at 50% 40%,rgba(217,154,20,.25),transparent 70%),var(--bg);color:var(--ink);animation:acilisGit .5s ease 1.3s forwards;pointer-events:none}
-.acilis img{width:120px;height:120px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
+.acilis img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
 .acilis b{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;animation:acilisLogo .9s .15s cubic-bezier(.2,.8,.2,1) both}
 .acilis i{display:block;width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--thread),transparent);animation:acilisLogo .9s .3s both}
 @keyframes acilisLogo{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
@@ -508,7 +508,7 @@ const sendBtn=document.getElementById("send");
 
 // ---- Yapay zeka: Worker üzerinden (API key sunucuda gizli), cevap akarak gelir ----
 let sesliAcik=false, bekleyenResim=null, aktifDosya=null;
-const MODLAR=[["sohbet","💬 Sohbet"],["odev","📚 Ödev yardımcısı"],["fikra","😄 Fıkra"],["dini","🕌 Dini bilgi"],["tarif","🍲 Yemek tarifi"],["karadeniz","🌊 Karadeniz şivesi"],["trakya","🌾 Trakya şivesi"],["ege","🫒 Ege şivesi"],["masal","📖 Masal / hikâye"],["sinav","📝 Sınav / test"],["kodlayici","💻 Kodlayıcı"],["uygulama","🧩 Uygulama yap"],["ceviri","🌍 Çevirmen"],["yazar","✍️ Yazı yardımcısı"],["ingilizce","🇬🇧 İngilizce öğretmeni"]];
+const MODLAR=[["sohbet","💬 Sohbet"],["odev","📚 Ödev yardımcısı"],["fikra","😄 Fıkra"],["dini","🕌 Dini bilgi"],["tarif","🍲 Yemek tarifi"],["karadeniz","🌊 Karadeniz şivesi"],["trakya","🌾 Trakya şivesi"],["ege","🫒 Ege şivesi"],["masal","📖 Masal / hikâye"],["sinav","📝 Sınav / test"],["kodlayici","💻 Kodlayıcı ve uygulama"],["ceviri","🌍 Çevirmen"],["yazar","✍️ Yazı yardımcısı"],["ingilizce","🇬🇧 İngilizce öğretmeni"]];
 let aktifMod="sohbet";
 try{ const m0=localStorage.getItem("melcan_mod"); if(MODLAR.some(x=>x[0]===m0)) aktifMod=m0; }catch(e){}
 try{ sesliAcik=localStorage.getItem("melcan_sesli")==="1"; }catch(e){}
@@ -889,13 +889,11 @@ const MOD_ONERI={
     ["😂 Komik hikâye","Bana komik bir hikâye anlat"],["🌙 Uyku masalı","Bana uykuya dalmamı kolaylaştıracak sakin bir uyku masalı anlat"],
     ["🕌 Peygamber kıssası","Bana çocuklara uygun bir peygamber kıssası anlat"],["🧓 Nasreddin Hoca","Bana bir Nasreddin Hoca hikâyesi anlat"],
     ["🕵️ Dedektif","Bana çocuk dostu bir dedektif hikâyesi anlat"],["🏴‍☠️ Korsan macerası","Bana bir korsan macerası anlat"],["🎲 Sürpriz","Bana sürpriz bir hikâye anlat"]]},
-  uygulama:{soru:"Ne yapalım? 🧩 Bir fikir seç ya da kendi uygulamanı anlat, birlikte yapalım.",liste:[
-    ["🧮 Hesap makinesi","Telefonda güzel görünen, büyük tuşlu bir hesap makinesi uygulaması yap."],
+  kodlayici:{soru:"Ne yapmak istersin? 💻 Kod yazar, hata bulur ya da çalışan küçük uygulamalar yaparım. Aşağıdan seç ya da kendi isteğini yaz.",liste:[
+    ["🧮 Hesap makinesi uygulaması","Telefonda güzel görünen, büyük tuşlu bir hesap makinesi uygulaması yap."],
     ["🎯 Sayı tahmin oyunu","1 ile 100 arasında sayı tutan, ipucu veren ve deneme sayısını gösteren eğlenceli bir oyun yap."],
-    ["✅ Yapılacaklar listesi","Görev ekleyip tamamlandı diye işaretleyebildiğim, silebildiğim şık bir yapılacaklar listesi yap."],
-    ["⏱️ Odaklanma sayacı","25 dakikalık çalış, 5 dakikalık mola veren güzel bir pomodoro sayacı yap."],
-    ["🎡 Karar çarkı","Seçenekleri kendim yazdığım, çevirince rastgele birini seçen renkli bir karar çarkı yap."]]},
-  kodlayici:{soru:"Ne yapmak istersin? 💻 Aşağıdan seçebilir ya da kendi isteğini yazabilirsin.",liste:[
+    ["✅ Yapılacaklar listesi","Görev ekleyip tamamlandı diye işaretleyebildiğim, silebildiğim şık bir yapılacaklar listesi uygulaması yap."],
+    ["🎡 Karar çarkı","Seçenekleri kendim yazdığım, çevirince rastgele birini seçen renkli bir karar çarkı uygulaması yap."],
     ["🐍 Python ile küçük oyun","Python ile basit bir sayı tahmin oyunu yazar mısın? Adım adım açıkla."],
     ["🌐 Basit web sayfası","HTML ve CSS ile kendi adımı yazan güzel bir web sayfası yapar mısın?"],
     ["📊 Excel formülü","Excel'de bir listedeki sayıları toplayan ve ortalama bulan formülleri öğretir misin?"],
@@ -1247,7 +1245,7 @@ function aramaOlasi(metin,mod){
   const n=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
   const m=" "+n(metin)+" ";
   if(ARAMA_KW.some(k=>m.includes(k))) return true;
-  if(["masal","ceviri","kodlayici","fikra","yazar","ingilizce","dini","odev","uygulama"].includes(mod)) return false;
+  if(["masal","ceviri","kodlayici","fikra","yazar","ingilizce","dini","odev"].includes(mod)) return false;
   const o=metin.trim(); if(o.length<22||o.length>400||!o.endsWith("?")) return false;
   const q=" "+n(o).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ")+" ";
   return SORU_KW.some(k=>q.includes(" "+k+" "));
@@ -1268,7 +1266,7 @@ async function cevapUret(metin,resim,dosya){
     const sonuc=await askAI(metin,resim,parca,dosya);
     const r=sonuc.metin;
     bitti=true;
-    t.classList.remove("arama"); bicimle(t,r); if(aktifMod==="uygulama"){ const cb=t.querySelector(".kodkutu .calistir"); if(cb) cb.click(); } log.scrollTop=log.scrollHeight;
+    t.classList.remove("arama"); bicimle(t,r); if(aktifMod==="kodlayici"){ const cb=t.querySelector(".kodkutu .calistir"); if(cb) cb.click(); } log.scrollTop=log.scrollHeight;
     gecmis.push({role:"user",text:resim?metin+" [resim gönderildi]":dosya?metin+" [dosya: "+dosya.ad+"]":metin},{role:"model",text:r});
     if(gecmis.length>24) gecmis=gecmis.slice(-24);
     kayitli.push({k:"ai",t:r,l:null,g:1,q:metin.slice(0,200),m:aktifMod,s:sonuc.kaynaklar.length?sonuc.kaynaklar:undefined}); kayitli=kayitli.slice(-60); kaydet();
