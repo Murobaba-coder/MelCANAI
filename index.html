@@ -306,7 +306,7 @@ mark{background:rgba(217,154,20,.35);color:inherit;border-radius:3px;padding:0 1
 @media (prefers-reduced-motion:reduce){.msg.ai.hos,.msg.ai.hos::before,.msg.ai.hos+.oneriler button{animation:none}}
 
 .acilis{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 45% at 50% 40%,rgba(217,154,20,.25),transparent 70%),var(--bg);color:var(--ink);animation:acilisGit .5s ease 1.3s forwards;pointer-events:none}
-.acilis img{width:112px;height:112px;border-radius:26px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
+.acilis img{width:120px;height:120px;box-shadow:0 0 60px rgba(217,154,20,.45);animation:acilisLogo .9s cubic-bezier(.2,.8,.2,1) both}
 .acilis b{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;animation:acilisLogo .9s .15s cubic-bezier(.2,.8,.2,1) both}
 .acilis i{display:block;width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--thread),transparent);animation:acilisLogo .9s .3s both}
 @keyframes acilisLogo{from{opacity:0;transform:scale(.8) translateY(10px)}to{opacity:1;transform:none}}
@@ -327,6 +327,17 @@ mark{background:rgba(217,154,20,.35);color:inherit;border-radius:3px;padding:0 1
 .msg .kaynaklar a.kay-kutu .kay-ad{white-space:nowrap;overflow:hidden}
 .msg .kaynaklar a.kay-kutu .kay-harf{color:#1b1730}
 .msg .kaynaklar a.kay-kutu .kay-ok{color:var(--muted)}
+
+/* ===== Uygulama yap: önizleme ===== */
+.kodust .calistir{margin-left:auto;margin-right:8px;background:linear-gradient(135deg,#f0b93a,#d99a14);color:#1b1730;border:0;font-weight:800}
+.uyg{border-top:1px solid var(--line);background:var(--bg)}
+.uyg-bar{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:.72rem;color:var(--muted)}
+.uyg-bar span{flex:1;min-width:0}
+.uyg-bar button,.uyg-ust button{font:inherit;font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.uyg iframe{display:block;width:100%;height:430px;border:0;background:#fff}
+.uyg-tam{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;background:var(--bg)}
+.uyg-ust{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink)}
+.uyg-tam iframe{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
@@ -497,7 +508,7 @@ const sendBtn=document.getElementById("send");
 
 // ---- Yapay zeka: Worker üzerinden (API key sunucuda gizli), cevap akarak gelir ----
 let sesliAcik=false, bekleyenResim=null, aktifDosya=null;
-const MODLAR=[["sohbet","💬 Sohbet"],["odev","📚 Ödev yardımcısı"],["fikra","😄 Fıkra"],["dini","🕌 Dini bilgi"],["tarif","🍲 Yemek tarifi"],["karadeniz","🌊 Karadeniz şivesi"],["trakya","🌾 Trakya şivesi"],["ege","🫒 Ege şivesi"],["masal","📖 Masal / hikâye"],["sinav","📝 Sınav / test"],["kodlayici","💻 Kodlayıcı"],["ceviri","🌍 Çevirmen"],["yazar","✍️ Yazı yardımcısı"],["ingilizce","🇬🇧 İngilizce öğretmeni"]];
+const MODLAR=[["sohbet","💬 Sohbet"],["odev","📚 Ödev yardımcısı"],["fikra","😄 Fıkra"],["dini","🕌 Dini bilgi"],["tarif","🍲 Yemek tarifi"],["karadeniz","🌊 Karadeniz şivesi"],["trakya","🌾 Trakya şivesi"],["ege","🫒 Ege şivesi"],["masal","📖 Masal / hikâye"],["sinav","📝 Sınav / test"],["kodlayici","💻 Kodlayıcı"],["uygulama","🧩 Uygulama yap"],["ceviri","🌍 Çevirmen"],["yazar","✍️ Yazı yardımcısı"],["ingilizce","🇬🇧 İngilizce öğretmeni"]];
 let aktifMod="sohbet";
 try{ const m0=localStorage.getItem("melcan_mod"); if(MODLAR.some(x=>x[0]===m0)) aktifMod=m0; }catch(e){}
 try{ sesliAcik=localStorage.getItem("melcan_sesli")==="1"; }catch(e){}
@@ -573,6 +584,44 @@ function satirIci(el,satir){
     else el.appendChild(document.createTextNode(p));
   });
 }
+
+// ---- Uygulama önizleme: kapalı kutuda (sandbox) çalışır, internete çıkamaz ----
+function uygSar(kod){
+  const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data: blob:; media-src data: blob:; font-src data:; form-action \'none\'">';
+  const vp='<meta name="viewport" content="width=device-width, initial-scale=1">';
+  if(/<head[^>]*>/i.test(kod)) return kod.replace(/<head[^>]*>/i,m=>m+csp+vp);
+  if(/<html[^>]*>/i.test(kod)) return kod.replace(/<html[^>]*>/i,m=>m+"<head><meta charset=\"utf-8\">"+csp+vp+"</head>");
+  return '<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8">'+csp+vp+'</head><body>'+kod+'</body></html>';
+}
+function uygCerceve(kod){
+  const f=document.createElement("iframe");
+  f.setAttribute("sandbox","allow-scripts allow-forms allow-modals");
+  f.setAttribute("referrerpolicy","no-referrer"); f.title="MelCAN AI uygulaması"; f.srcdoc=uygSar(kod); return f;
+}
+function uygIndir(kod){
+  const b=new Blob([kod],{type:"text/html;charset=utf-8"}); const u=URL.createObjectURL(b);
+  const a=document.createElement("a"); a.href=u; a.download="melcan-uygulama.html"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+function uygTamEkran(kod){
+  const d=document.createElement("div"); d.className="uyg-tam"; d.setAttribute("role","dialog"); d.setAttribute("aria-modal","true"); d.setAttribute("aria-label","Uygulama tam ekran");
+  const u=document.createElement("div"); u.className="uyg-ust";
+  const k=document.createElement("button"); k.type="button"; k.textContent="✕ Kapat"; k.onclick=()=>{ d.remove(); document.removeEventListener("keydown",esc); };
+  const esc=e=>{ if(e.key==="Escape"){ d.remove(); document.removeEventListener("keydown",esc); } };
+  document.addEventListener("keydown",esc);
+  const t=document.createElement("span"); t.textContent="🧩 MelCAN AI uygulaması";
+  u.append(t,k); d.append(u,uygCerceve(kod)); document.body.appendChild(d); k.focus();
+}
+function uygulamaAc(kod,kutu,dugme){
+  let var_=kutu.querySelector(".uyg");
+  if(var_){ var_.remove(); dugme.textContent="▶ Çalıştır"; return; }
+  const w=document.createElement("div"); w.className="uyg";
+  const bar=document.createElement("div"); bar.className="uyg-bar";
+  const not=document.createElement("span"); not.textContent="Kapalı kutuda çalışıyor, internete çıkamaz";
+  const tb=document.createElement("button"); tb.type="button"; tb.textContent="⛶ Tam ekran"; tb.onclick=()=>uygTamEkran(kod);
+  const ib=document.createElement("button"); ib.type="button"; ib.textContent="⬇ İndir"; ib.onclick=()=>uygIndir(kod);
+  const yb=document.createElement("button"); yb.type="button"; yb.textContent="↻"; yb.setAttribute("aria-label","Yeniden başlat"); yb.onclick=()=>{ const f=w.querySelector("iframe"); f.srcdoc=uygSar(kod); };
+  bar.append(not,yb,tb,ib); w.append(bar,uygCerceve(kod)); kutu.appendChild(w); dugme.textContent="■ Kapat";
+}
 function bicimle(el,metin){
   el.textContent="";
   const parcalar=metin.split("```");
@@ -592,7 +641,13 @@ function bicimle(el,metin){
           panoyaKopyala(kod).then(()=>{ kb.textContent="✓ Kopyalandı"; }).catch(()=>{ kb.textContent="Kopyalanamadı"; });
           setTimeout(()=>{ kb.textContent="📋 Kopyala"; },1800);
         };
-        ust.append(ad,kb); kutu.append(ust,pre); el.appendChild(kutu);
+        ust.append(ad);
+        const kapali=!(i===parcalar.length-1&&parcalar.length%2===0);
+        if(dil==="html"&&kapali&&/<(html|body|div|canvas|script|button|main|h1|p|svg)\b/i.test(kod)){
+          const cb=document.createElement("button"); cb.type="button"; cb.className="calistir"; cb.textContent="▶ Çalıştır"; cb.setAttribute("aria-label","Uygulamayı çalıştır");
+          cb.onclick=()=>uygulamaAc(kod,kutu,cb); ust.appendChild(cb);
+        }
+        ust.appendChild(kb); kutu.append(ust,pre); el.appendChild(kutu);
       }
     } else {
       if(i>0) p=p.replace(/^\n/,"");
@@ -834,6 +889,12 @@ const MOD_ONERI={
     ["😂 Komik hikâye","Bana komik bir hikâye anlat"],["🌙 Uyku masalı","Bana uykuya dalmamı kolaylaştıracak sakin bir uyku masalı anlat"],
     ["🕌 Peygamber kıssası","Bana çocuklara uygun bir peygamber kıssası anlat"],["🧓 Nasreddin Hoca","Bana bir Nasreddin Hoca hikâyesi anlat"],
     ["🕵️ Dedektif","Bana çocuk dostu bir dedektif hikâyesi anlat"],["🏴‍☠️ Korsan macerası","Bana bir korsan macerası anlat"],["🎲 Sürpriz","Bana sürpriz bir hikâye anlat"]]},
+  uygulama:{soru:"Ne yapalım? 🧩 Bir fikir seç ya da kendi uygulamanı anlat, birlikte yapalım.",liste:[
+    ["🧮 Hesap makinesi","Telefonda güzel görünen, büyük tuşlu bir hesap makinesi uygulaması yap."],
+    ["🎯 Sayı tahmin oyunu","1 ile 100 arasında sayı tutan, ipucu veren ve deneme sayısını gösteren eğlenceli bir oyun yap."],
+    ["✅ Yapılacaklar listesi","Görev ekleyip tamamlandı diye işaretleyebildiğim, silebildiğim şık bir yapılacaklar listesi yap."],
+    ["⏱️ Odaklanma sayacı","25 dakikalık çalış, 5 dakikalık mola veren güzel bir pomodoro sayacı yap."],
+    ["🎡 Karar çarkı","Seçenekleri kendim yazdığım, çevirince rastgele birini seçen renkli bir karar çarkı yap."]]},
   kodlayici:{soru:"Ne yapmak istersin? 💻 Aşağıdan seçebilir ya da kendi isteğini yazabilirsin.",liste:[
     ["🐍 Python ile küçük oyun","Python ile basit bir sayı tahmin oyunu yazar mısın? Adım adım açıkla."],
     ["🌐 Basit web sayfası","HTML ve CSS ile kendi adımı yazan güzel bir web sayfası yapar mısın?"],
@@ -1186,7 +1247,7 @@ function aramaOlasi(metin,mod){
   const n=s=>s.toLocaleLowerCase("tr").replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
   const m=" "+n(metin)+" ";
   if(ARAMA_KW.some(k=>m.includes(k))) return true;
-  if(["masal","ceviri","kodlayici","fikra","yazar","ingilizce","dini","odev"].includes(mod)) return false;
+  if(["masal","ceviri","kodlayici","fikra","yazar","ingilizce","dini","odev","uygulama"].includes(mod)) return false;
   const o=metin.trim(); if(o.length<22||o.length>400||!o.endsWith("?")) return false;
   const q=" "+n(o).replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ")+" ";
   return SORU_KW.some(k=>q.includes(" "+k+" "));
@@ -1207,7 +1268,7 @@ async function cevapUret(metin,resim,dosya){
     const sonuc=await askAI(metin,resim,parca,dosya);
     const r=sonuc.metin;
     bitti=true;
-    t.classList.remove("arama"); bicimle(t,r); log.scrollTop=log.scrollHeight;
+    t.classList.remove("arama"); bicimle(t,r); if(aktifMod==="uygulama"){ const cb=t.querySelector(".kodkutu .calistir"); if(cb) cb.click(); } log.scrollTop=log.scrollHeight;
     gecmis.push({role:"user",text:resim?metin+" [resim gönderildi]":dosya?metin+" [dosya: "+dosya.ad+"]":metin},{role:"model",text:r});
     if(gecmis.length>24) gecmis=gecmis.slice(-24);
     kayitli.push({k:"ai",t:r,l:null,g:1,q:metin.slice(0,200),m:aktifMod,s:sonuc.kaynaklar.length?sonuc.kaynaklar:undefined}); kayitli=kayitli.slice(-60); kaydet();
